@@ -4,505 +4,855 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RELATIVITY LAB · 01｜如果搭乘接近光速的太空船，時間會變慢嗎？</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050816;
-      --card: rgba(15, 23, 42, 0.85);
-      --card-border: rgba(148, 163, 184, 0.16);
-      --accent: #38bdf8;
-      --accent-2: #a78bfa;
-      --accent-warm: #fbbf24;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --earth: #38bdf8;
-      --ship: #a78bfa;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      --bg-top: #070b14;
+      --bg-bottom: #0b1120;
+      --card-bg: rgba(15, 23, 42, 0.82);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --accent-cyan: #38bdf8;
+      --accent-purple: #a78bfa;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: radial-gradient(circle at 20% 0%, #172554 0%, #050816 55%, #020617 100%);
-      color: var(--text);
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 55%, #070b14 100%);
+      color: #f1f5f9;
       min-height: 100vh;
-      line-height: 1.6;
-      padding: 24px 16px 60px;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    header .eyebrow {
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      color: var(--accent);
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    header h1 {
-      font-size: clamp(28px, 5vw, 44px);
-      line-height: 1.25;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    header p {
-      color: var(--muted);
-      max-width: 680px;
-      font-size: 15px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 22px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .section-num {
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Hero Banner */
-    .hero-banner {
-      position: relative;
-      height: 190px;
-      border-radius: 18px;
-      overflow: hidden;
-      background: linear-gradient(120deg, #0b1128 0%, #11183b 50%, #1e1b4b 100%);
-      border: 1px solid var(--card-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8%;
-    }
-
-    .stars {
-      position: absolute;
+    /* 微弱星空背景 */
+    .starfield {
+      position: fixed;
       inset: 0;
+      pointer-events: none;
+      z-index: 0;
       background-image:
-        radial-gradient(2px 2px at 12% 24%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 28% 70%, #cbd5e1, transparent),
-        radial-gradient(2px 2px at 45% 18%, #e2e8f0, transparent),
-        radial-gradient(1.5px 1.5px at 64% 62%, #fff, transparent),
-        radial-gradient(2px 2px at 80% 25%, #93c5fd, transparent),
-        radial-gradient(1.5px 1.5px at 92% 76%, #ddd6fe, transparent);
-      opacity: 0.7;
+        radial-gradient(1.2px 1.2px at 18px 28px, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 95px 140px, rgba(56, 189, 248, 0.45), transparent),
+        radial-gradient(1.4px 1.4px at 190px 75px, rgba(167, 139, 250, 0.45), transparent),
+        radial-gradient(1px 1px at 260px 185px, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 340px 60px, rgba(226, 232, 240, 0.5), transparent);
+      background-size: 380px 240px;
+      opacity: 0.55;
     }
 
-    .ship-wrap {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      transition: transform 0.2s ease;
+    /* 半透明深藍卡片 */
+    .lab-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
-    .flame {
-      width: 40px;
-      height: 12px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0), #38bdf8, #f8fafc);
-      margin-right: -6px;
-      transform-origin: right center;
-      filter: blur(1px);
-      transition: transform 0.15s ease, opacity 0.15s ease;
+    /* 左側亮藍/紫線提示框 */
+    .callout-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-left: 3.5px solid #a78bfa;
     }
 
-    .planet-wrap {
-      position: relative;
-      z-index: 2;
-    }
-
-    .banner-caption {
-      position: absolute;
-      left: 20px;
-      bottom: 14px;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-      z-index: 3;
-    }
-
-    /* Two column grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 780px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-      .hero-banner {
-        height: 160px;
-        padding: 0 5%;
-      }
-    }
-
-    /* Controls */
-    .control-group {
-      margin-bottom: 18px;
-    }
-
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .control-value {
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 16px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .preset-btn, .action-btn, .mode-btn {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .preset-btn:hover, .action-btn:hover, .mode-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .preset-btn.active, .mode-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .action-btn.primary {
-      background: var(--accent);
-      color: #020617;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .action-btn.primary:hover {
-      opacity: 0.9;
-      color: #020617;
-    }
-
-    input[type="number"] {
-      width: 100%;
-      background: #020617;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 15px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    input[type="number"]:focus {
+    /* 自訂滑桿樣式 */
+    input[type="range"].speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
       outline: none;
-      border-color: var(--accent);
+    }
+    input[type="range"].speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2.5px solid #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].speed-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].speed-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2.5px solid #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      cursor: pointer;
     }
 
-    .status-box {
-      background: rgba(56, 189, 248, 0.08);
-      border-left: 3px solid var(--accent);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #e2e8f0;
-      margin-top: 12px;
+    /* 橫幅太空船震動與發光動畫 */
+    @keyframes shipFloat {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-4px) translateX(3px); }
+    }
+    .ship-animate {
+      animation: shipFloat var(--ship-period, 2.2s) ease-in-out infinite;
     }
 
-    .sim-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 14px;
+    /* 行星緩慢漂浮 */
+    @keyframes planetFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-
-    /* Results */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .stat-box {
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .stat-box .label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-box .val {
-      font-size: 24px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-box .unit {
-      font-size: 13px;
-      color: var(--muted);
-      margin-left: 4px;
-    }
-
-    .bar-row {
-      margin-bottom: 14px;
-    }
-
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      margin-bottom: 6px;
-    }
-
-    .bar-track {
-      height: 10px;
-      background: rgba(148, 163, 184, 0.16);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.2s ease;
-    }
-
-    .bar-fill.earth { background: var(--earth); }
-    .bar-fill.ship { background: var(--ship); }
-
-    /* Light Clock */
-    .clock-panel {
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .clock-panel h3 {
-      font-size: 14px;
-      margin-bottom: 10px;
-      color: #e2e8f0;
-    }
-
-    canvas.clock-canvas {
-      width: 100%;
-      height: 170px;
-      display: block;
-      border-radius: 10px;
-      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
-    }
-
-    .formula-box {
-      margin-top: 16px;
-      background: rgba(2, 6, 23, 0.72);
-      border: 1px solid rgba(167, 139, 250, 0.3);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .formula-main {
-      font-size: clamp(15px, 2.2vw, 18px);
-      font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 8px;
-      font-variant-numeric: tabular-nums;
-      word-break: break-word;
-    }
-
-    .formula-main span.hl-earth { color: var(--earth); }
-    .formula-main span.hl-ship { color: var(--ship); }
-    .formula-main span.hl-v { color: var(--accent-warm); }
-
-    /* Missions */
-    .mission-controls {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .mission-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-    }
-
-    .mission-card {
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .mission-card .dest {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .mission-card .dist {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .mission-card .time-row {
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .footer-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 12px;
-      line-height: 1.6;
+    .planet-animate {
+      animation: planetFloat 6s ease-in-out infinite;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="eyebrow">RELATIVITY LAB · 01</div>
-      <h1>如果搭乘接近光速的太空船，時間會變慢嗎？</h1>
-      <p>調整太空船速度，觀察地球與太空船上的時鐘如何產生差異。這就是狹義相對論中的「時間膨脹」。</p>
+<body class="relative antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="starfield"></div>
+  <!-- 柔和背景光暈 -->
+  <div class="fixed -top-32 -left-24 w-80 h-80 rounded-full bg-sky-500/10 blur-3xl pointer-events-none"></div>
+  <div class="fixed top-48 -right-24 w-96 h-96 rounded-full bg-purple-500/10 blur-3xl pointer-events-none"></div>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+    <!-- 1. 頂部標題區 -->
+    <header class="space-y-3">
+      <div class="inline-block text-xs font-bold tracking-[0.2em] text-sky-400 uppercase">
+        RELATIVITY LAB · 01
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-black tracking-tight leading-tight text-white">
+        如果搭乘接近光速的太空船，<br class="hidden sm:inline" />時間會變慢嗎？
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+        調整太空船速度，觀察地球與太空船上的時鐘如何產生差異。這就是狹義相對論中的「時間膨脹」。
+      </p>
+
+      <!-- 頂部橫幅動畫卡片 -->
+      <div class="lab-card rounded-2xl p-5 sm:p-8 mt-5 relative overflow-hidden min-h-[175px] sm:min-h-[210px] flex items-center justify-between">
+        <!-- 橫幅內部微光 -->
+        <div class="absolute inset-0 bg-gradient-to-r from-sky-500/10 via-transparent to-purple-500/15 pointer-events-none"></div>
+
+        <!-- 左側：發光的 SVG 太空船 -->
+        <div id="heroShipWrapper" class="relative z-10 ship-animate pl-2 sm:pl-10" style="--ship-period: 0.7s;">
+          <svg viewBox="0 0 180 80" class="w-36 sm:w-48 h-auto drop-shadow-[0_0_22px_rgba(56,189,248,0.45)]">
+            <defs>
+              <linearGradient id="shipBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b" />
+                <stop offset="55%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#f8fafc" />
+              </linearGradient>
+              <linearGradient id="flameGrad" x1="100%" y1="50%" x2="0%" y2="50%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="45%" stop-color="#fb923c" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- 推進火焰（隨速度伸縮與發光） -->
+            <path id="heroFlame" d="M 48 34 Q 10 40 48 46 Z" fill="url(#flameGrad)" />
+            <!-- 機翼 -->
+            <path d="M 70 28 L 52 12 L 96 26 Z" fill="#475569" />
+            <path d="M 70 52 L 52 68 L 96 54 Z" fill="#475569" />
+            <!-- 機身 -->
+            <path d="M 48 30 Q 105 16 155 40 Q 105 64 48 50 Z" fill="url(#shipBody)" />
+            <!-- 艙窗 -->
+            <ellipse cx="114" cy="40" rx="14" ry="7" fill="#38bdf8" opacity="0.9" />
+            <ellipse cx="116" cy="38" rx="6" ry="2.5" fill="#e0f2fe" opacity="0.9" />
+          </svg>
+        </div>
+
+        <!-- 右側：發光的紫色帶環行星 -->
+        <div class="relative z-10 planet-animate pr-0 sm:pr-6">
+          <svg viewBox="0 0 220 180" class="w-36 sm:w-52 h-auto drop-shadow-[0_0_32px_rgba(167,139,250,0.45)]">
+            <defs>
+              <radialGradient id="planetGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ddd6fe" />
+                <stop offset="45%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#1e1b4b" />
+              </radialGradient>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.2" />
+                <stop offset="50%" stop-color="#c4b5fd" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+            <!-- 後側行星環 -->
+            <ellipse cx="110" cy="90" rx="92" ry="24" fill="none" stroke="url(#ringGrad)" stroke-width="8" transform="rotate(-18 110 90)" opacity="0.55" />
+            <!-- 行星本體 -->
+            <circle cx="110" cy="90" r="54" fill="url(#planetGrad)" />
+            <!-- 前側行星環 -->
+            <path d="M 22 118 A 92 24 -18 0 0 198 62" fill="none" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- 左下角標示 -->
+        <div class="absolute bottom-3.5 left-5 text-[11px] sm:text-xs font-semibold tracking-wider text-slate-300/90">
+          <span class="text-sky-400">MISSION: TIME DILATION</span>
+          <span class="mx-2 text-slate-500">/</span>
+          <span>探索時間的差異</span>
+        </div>
+      </div>
     </header>
 
-    <div class="hero-banner">
-      <div class="stars"></div>
-      <div class="ship-wrap" id="shipWrap">
-        <div class="flame" id="shipFlame"></div>
-        <svg width="78" height="42" viewBox="0 0 78 42" fill="none">
-          <path d="M12 21C24 10 48 8 72 21C48 34 24 32 12 21Z" fill="#cbd5e1"/>
-          <path d="M18 15L8 7L16 21L8 35L18 27" fill="#64748b"/>
-          <circle cx="48" cy="21" r="6" fill="#38bdf8" stroke="#e2e8f0" stroke-width="2"/>
-          <path d="M22 21H36" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-        </svg>
+    <!-- 2. 兩欄主區塊：01 設定太空旅行 & 02 旅程結果 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- 左欄卡片：01 設定太空旅行 -->
+      <div class="lab-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-5">
+          <div class="flex items-center gap-2.5">
+            <span class="text-sky-400 font-bold text-sm tracking-widest">01</span>
+            <h2 class="text-lg font-bold text-white">設定太空旅行</h2>
+          </div>
+
+          <!-- 太空船速度滑桿 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="velocitySlider" class="text-sm font-medium text-slate-200">太空船速度</label>
+              <span id="velocityDisplay" class="text-base font-bold text-sky-400 tabular-nums">0.99 c</span>
+            </div>
+            <input id="velocitySlider" type="range" min="0" max="99.9" step="0.1" value="99" class="speed-slider w-full cursor-pointer" />
+            <!-- 一鍵預設按鈕 -->
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button data-v="50" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">0.5c</button>
+              <button data-v="80" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">0.8c</button>
+              <button data-v="90" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition">0.9c</button>
+              <button data-v="99" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 border border-sky-400 text-sky-300 transition">0.99c</button>
+            </div>
+            <p id="velocityHint" class="text-xs text-slate-400 mt-2.5">
+              c 代表光速。0.99 c 表示太空船速度是光速的 99%。
+            </p>
+          </div>
+
+          <!-- 輸入框：地球經過的時間（年） -->
+          <div>
+            <label for="earthTimeInput" class="block text-sm font-medium text-slate-200 mb-1.5">地球經過的時間（年）</label>
+            <input id="earthTimeInput" type="number" min="1" max="1000" step="1" value="10"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-700/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 outline-none text-white text-base tabular-nums" />
+          </div>
+
+          <!-- 輸入框：出發時太空人的年齡（歲） -->
+          <div>
+            <label for="startAgeInput" class="block text-sm font-medium text-slate-200 mb-1.5">出發時太空人的年齡（歲）</label>
+            <input id="startAgeInput" type="number" min="0" max="120" step="1" value="18"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-700/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 outline-none text-white text-base tabular-nums" />
+          </div>
+
+          <!-- 時間流逝動畫控制按鈕 -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="btnStartPause" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20 transition active:scale-95">
+              ▶ 開始模擬
+            </button>
+            <button id="btnReset" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 transition active:scale-95">
+              ↺ 重設
+            </button>
+          </div>
+        </div>
+
+        <!-- 左側提示框 -->
+        <div id="speedCallout" class="callout-box rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+          速度非常接近光速，時間膨脹效果十分明顯。
+        </div>
       </div>
-      <div class="planet-wrap">
-        <svg width="130" height="120" viewBox="0 0 130 120" fill="none">
-          <defs>
-            <radialGradient id="planetGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#c4b5fd"/>
-              <stop offset="55%" stop-color="#6d28d9"/>
-              <stop offset="100%" stop-color="#1e1b4b"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="65" cy="60" rx="58" ry="18" transform="rotate(-18 65 60)" stroke="#a78bfa" stroke-width="5" opacity="0.55"/>
-          <circle cx="65" cy="60" r="36" fill="url(#planetGrad)"/>
-          <path d="M15 76C32 82 88 64 114 44" stroke="#ddd6fe" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
-        </svg>
+
+      <!-- 右欄卡片：02 旅程結果 -->
+      <div class="lab-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-sky-400 font-bold text-sm tracking-widest">02</span>
+              <h2 class="text-lg font-bold text-white">旅程結果</h2>
+            </div>
+            <span id="simBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              靜態計算
+            </span>
+          </div>
+
+          <!-- 2x2 數據方塊 -->
+          <div class="grid grid-cols-2 gap-3.5">
+            <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+              <div class="text-xs text-slate-400 mb-1.5">地球經過時間</div>
+              <div class="text-2xl sm:text-[26px] font-extrabold text-white tabular-nums">
+                <span id="resEarthTime">10.00</span> <span class="text-xs font-medium text-sky-400">年</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+              <div class="text-xs text-slate-400 mb-1.5">太空船經過時間</div>
+              <div class="text-2xl sm:text-[26px] font-extrabold text-white tabular-nums">
+                <span id="resShipTime">1.41</span> <span class="text-xs font-medium text-sky-400">年</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+              <div class="text-xs text-slate-400 mb-1.5">地球上的年齡</div>
+              <div class="text-2xl sm:text-[26px] font-extrabold text-white tabular-nums">
+                <span id="resEarthAge">28.00</span> <span class="text-xs font-medium text-sky-400">歲</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+              <div class="text-xs text-slate-400 mb-1.5">太空人的年齡</div>
+              <div class="text-2xl sm:text-[26px] font-extrabold text-white tabular-nums">
+                <span id="resShipAge">19.41</span> <span class="text-xs font-medium text-sky-400">歲</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 兩條水平進度條比較 -->
+          <div class="space-y-4 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">地球時間</span>
+                <span id="earthBarText" class="text-slate-300 font-semibold tabular-nums">100%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden">
+                <div id="earthBar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-400 rounded-full transition-all duration-100" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">太空船時間</span>
+                <span id="shipBarText" class="text-sky-300 font-semibold tabular-nums">14.1%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden">
+                <div id="shipBar" class="h-full bg-gradient-to-r from-cyan-300 via-sky-400 to-purple-400 rounded-full transition-all duration-100" style="width: 14.1%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 左側藍線總結提示框 -->
+        <div id="resultSummary" class="callout-box rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+          兩地時間相差 <strong class="text-sky-300">8.59 年</strong>。太空人回到地球時，會比留在地球的人年輕。
+        </div>
       </div>
-      <div class="banner-caption">MISSION: TIME DILATION / 探索時間的差異</div>
-    </div>
+    </section>
 
-    <div class="grid-2">
-      <!-- 01 Controls -->
-      <section class="card">
-        <div class="section-title"><span class="section-num">01</span>設定太空旅行</div>
+    <!-- 3. 全寬卡片：03 為什麼時間會變慢？光鐘思想實驗 -->
+    <section class="lab-card rounded-2xl p-6 space-y-5">
+      <div class="flex items-center gap-2.5">
+        <span class="text-sky-400 font-bold text-sm tracking-widest">03</span>
+        <h2 class="text-lg font-bold text-white">為什麼時間會變慢？光鐘思想實驗</h2>
+      </div>
 
-        <div class="control-group">
-          <div class="control-label">
-            <span>太空船速度</span>
-            <span class="control-value" id="speedDisplay">0.99 c</span>
+      <!-- 兩欄即時 Canvas 光鐘動畫 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 左欄：太空船內的觀察者 -->
+        <div class="rounded-xl bg-slate-950/55 border border-slate-700/60 p-4 space-y-3">
+          <div class="text-sm font-bold text-white">太空船內的觀察者</div>
+          <div class="rounded-lg bg-[#050a14] border border-slate-800/80 overflow-hidden">
+            <canvas id="canvasShipClock" class="w-full h-44 block"></canvas>
           </div>
-          <input type="range" id="speedSlider" min="0" max="0.999" step="0.001" value="0.99" />
-          <div class="hint" id="speedHint">c 代表光速。0.99 c 表示太空船速度是光速的 99.0%。</div>
-          <div class="presets">
-            <button class="preset-btn" data-v="0">0c</button>
-            <button class="preset-btn" data-v="0.5">0.5c</button>
-            <button class="preset-btn" data-v="0.8">0.8c</button>
-            <button class="preset-btn" data-v="0.9">0.9c</button>
-            <button class="preset-btn active" data-v="0.99">0.99c</button>
-          </div>
+          <p class="text-xs text-slate-400">在太空船自己的參考系中，光脈衝在上下鏡面之間垂直往返。</p>
         </div>
 
-        <div class="control-group">
-          <div class="control-label">
-            <label for="earthTimeInput">地球經過的時間（年）</label>
+        <!-- 右欄：地球上的觀察者 -->
+        <div class="rounded-xl bg-slate-950/55 border border-slate-700/60 p-4 space-y-3">
+          <div class="text-sm font-bold text-white">地球上的觀察者</div>
+          <div class="rounded-lg bg-[#050a14] border border-slate-800/80 overflow-hidden">
+            <canvas id="canvasEarthClock" class="w-full h-44 block"></canvas>
           </div>
-          <input type="number" id="earthTimeInput" min="0.1" step="0.5" value="10" />
+          <p class="text-xs text-slate-400">地球觀察者看到太空船正在移動，因此光走過斜向的較長路徑。</p>
         </div>
+      </div>
 
-        <div class="control-group">
-          <div class="control-label">
-            <label for="startAgeInput">出發時太空人的年齡（歲）</label>
-          </div>
-          <input type="number" id="startAgeInput" min="0" step="1" value="18" />
+      <!-- 原理說明框 -->
+      <div class="callout-box rounded-xl px-4 py-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        光速對所有慣性觀察者都相同。既然地球觀察者看到光走過較長的路徑，光完成一次往返所需的時間就較長；因此，相對於地球，太空船上的時鐘走得比較慢。
+      </div>
+
+      <!-- 互動公式解說區 -->
+      <div class="rounded-xl bg-slate-950/70 border border-slate-700/60 p-4 sm:p-5 text-center space-y-3">
+        <div class="text-xs font-semibold text-purple-300 tracking-wider uppercase">即時互動公式代入</div>
+        <div class="text-base sm:text-lg font-mono text-slate-300">
+          Δt' = Δt × √(1 − v² / c²)
         </div>
-
-        <div class="status-box" id="statusText">速度非常接近光速，時間膨脹效果十分明顯。</div>
-
-        <div class="sim-controls">
-          <button class="action-btn primary" id="playPauseBtn">▶ 開始時間流逝動畫</button>
-          <button class="action-btn" id="resetSimBtn">↺ 重設</button>
+        <div class="text-base sm:text-xl font-mono font-bold text-white bg-slate-900/90 border border-sky-500/30 rounded-lg py-3 px-2 overflow-x-auto">
+          <span id="fOut" class="text-sky-300">1.41</span>
+          <span class="text-slate-400"> = </span>
+          <span id="fInT" class="text-white">10</span>
+          <span class="text-slate-400"> × √(1 − </span>
+          <span id="fV2" class="text-purple-300">0.9801</span>
+          <span class="text-slate-400">)</span>
         </div>
-      </section>
+        <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-slate-400">
+          <span>v / c = <strong id="fVRatio" class="text-sky-300">0.990</strong></span>
+          <span>時間膨脹因子 γ = <strong id="fGamma" class="text-purple-300">7.089</strong></span>
+          <span>相對流速 = <strong id="fRate" class="text-emerald-300">14.1%</strong></span>
+        </div>
+      </div>
 
-      <!-- 02 Results -->
-      <section class="card">
-        <div class="section-title"><span class="section-num">02</span>旅程結果</div>
+      <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">
+        圖解為原理示意，非按比例。計算採用狹義相對論公式 Δt' = Δt × √(1 − v²/c²)，假設太空船以固定速度移動，未計入加速、減速與折返過程。這代表相對地前往未來，不是回到過去。
+      </p>
+    </section>
 
-        <div class="stats-grid
+    <!-- 4. 全寬卡片：04 太空旅行任務 -->
+    <section class="lab-card rounded-2xl p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-sky-400 font-bold text-sm tracking-widest">04</span>
+          <h2 class="text-lg font-bold text-white">太空旅行任務</h2>
+        </div>
+        <div class="inline-flex bg-slate-950/80 p-1 rounded-lg border border-slate-700/70">
+          <button data-trip="oneway" class="trip-btn px-3 py-1 rounded-md text-xs font-bold bg-sky-500/20 text-sky-300 transition">單程</button>
+          <button data-trip="roundtrip" class="trip-btn px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">往返</button>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-400">
+        直接套用上方設定的太空船速度與出發年齡，選擇經典宇宙目的地，看看這趟航行會讓你跨越幾年未來！
+      </p>
+
+      <!-- 目的地按鈕 -->
+      <div id="destButtons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+
+      <!-- 任務結果方塊 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+          <div class="text-xs text-slate-400 mb-1">地球經過時間</div>
+          <div id="mEarthTime" class="text-xl sm:text-2xl font-bold text-white tabular-nums">4.28 年</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+          <div class="text-xs text-slate-400 mb-1">太空船體感時間</div>
+          <div id="mShipTime" class="text-xl sm:text-2xl font-bold text-sky-300 tabular-nums">0.60 年</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+          <div class="text-xs text-slate-400 mb-1">抵達時你的年齡</div>
+          <div id="mArrivalAge" class="text-xl sm:text-2xl font-bold text-white tabular-nums">18.60 歲</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-700/60 p-4">
+          <div class="text-xs text-slate-400 mb-1">兩地年齡差距</div>
+          <div id="mAgeGap" class="text-xl sm:text-2xl font-bold text-purple-300 tabular-nums">3.68 年</div>
+        </div>
+      </div>
+
+      <!-- 航行進度條 -->
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs text-slate-400">
+          <span id="mRouteLabel">🌍 地球 → ✨ 比鄰星（4.24 光年）</span>
+          <span id="mSpeedLabel" class="text-sky-300 font-semibold tabular-nums">目前速度 0.99c</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden">
+          <div id="mProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 rounded-full" style="width: 100%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 pt-2 pb-6">
+      RELATIVITY LAB · 01 ｜ 未來旅行實驗室 · 狹義相對論時間膨脹互動網頁
+    </footer>
+  </main>
+
+  <script>
+    /* =====================================================================
+     * 核心狀態與 DOM 參考
+     * ===================================================================== */
+    const velocitySlider = document.getElementById('velocitySlider');
+    const velocityDisplay = document.getElementById('velocityDisplay');
+    const velocityHint = document.getElementById('velocityHint');
+    const earthTimeInput = document.getElementById('earthTimeInput');
+    const startAgeInput = document.getElementById('startAgeInput');
+    const speedCallout = document.getElementById('speedCallout');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    const heroShipWrapper = document.getElementById('heroShipWrapper');
+    const heroFlame = document.getElementById('heroFlame');
+
+    const resEarthTime = document.getElementById('resEarthTime');
+    const resShipTime = document.getElementById('resShipTime');
+    const resEarthAge = document.getElementById('resEarthAge');
+    const resShipAge = document.getElementById('resShipAge');
+    const earthBar = document.getElementById('earthBar');
+    const shipBar = document.getElementById('shipBar');
+    const earthBarText = document.getElementById('earthBarText');
+    const shipBarText = document.getElementById('shipBarText');
+    const resultSummary = document.getElementById('resultSummary');
+    const simBadge = document.getElementById('simBadge');
+
+    const btnStartPause = document.getElementById('btnStartPause');
+    const btnReset = document.getElementById('btnReset');
+
+    const fOut = document.getElementById('fOut');
+    const fInT = document.getElementById('fInT');
+    const fV2 = document.getElementById('fV2');
+    const fVRatio = document.getElementById('fVRatio');
+    const fGamma = document.getElementById('fGamma');
+    const fRate = document.getElementById('fRate');
+
+    const state = {
+      vRatio: 0.99,
+      earthTime: 10,
+      startAge: 18,
+      factor: Math.sqrt(1 - 0.99 * 0.99),
+      isRunning: false,
+      progress: 1 // 預設顯示 100% 計算結果
+    };
+
+    const formatNum = (val, d = 2) => Number(val).toFixed(d);
+
+    /* =====================================================================
+     * 更新計算與畫面顯示
+     * ===================================================================== */
+    function renderResults() {
+      const p = state.progress;
+      const curEarth = state.earthTime * p;
+      const curShip = curEarth * state.factor;
+      const curEarthAge = state.startAge + curEarth;
+      const curShipAge = state.startAge + curShip;
+      const diff = curEarth - curShip;
+
+      resEarthTime.textContent = formatNum(curEarth);
+      resShipTime.textContent = formatNum(curShip);
+      resEarthAge.textContent = formatNum(curEarthAge);
+      resShipAge.textContent = formatNum(curShipAge);
+
+      earthBar.style.width = `${(p * 100).toFixed(1)}%`;
+      earthBarText.textContent = `${Math.round(p * 100)}%`;
+      const shipPct = p * state.factor * 100;
+      shipBar.style.width = `${shipPct.toFixed(1)}%`;
+      shipBarText.textContent = `${(state.factor * 100).toFixed(1)}%`;
+
+      resultSummary.innerHTML =
+        `兩地時間相差 <strong class="text-sky-300">${formatNum(diff)} 年</strong>。太空人回到地球時，會比留在地球的人年輕。`;
+    }
+
+    function updateAll() {
+      const vPct = parseFloat(velocitySlider.value) || 0;
+      const vRatio = Math.min(Math.max(vPct / 100, 0), 0.9999);
+      const earthTime = Math.max(1, parseFloat(earthTimeInput.value) || 10);
+      const startAge = Math.max(0, parseFloat(startAgeInput.value) || 18);
+
+      const v2 = vRatio * vRatio;
+      const factor = Math.sqrt(1 - v2);
+      const gamma = 1 / factor;
+
+      state.vRatio = vRatio;
+      state.earthTime = earthTime;
+      state.startAge = startAge;
+      state.factor = factor;
+
+      const vStr = vRatio >= 0.999 ? vRatio.toFixed(3) : vRatio.toFixed(2);
+      velocityDisplay.textContent = `${vStr} c`;
+      velocityHint.textContent = `c 代表光速。${vStr} c 表示太空船速度是光速的 ${vPct % 1 === 0 ? vPct.toFixed(0) : vPct.toFixed(1)}%。`;
+
+      // 依速度動態更新提示框
+      if (vRatio < 0.2) {
+        speedCallout.textContent = '速度遠低於光速，時間膨脹效果幾乎難以察覺。';
+      } else if (vRatio < 0.7) {
+        speedCallout.textContent = '速度開始提升，太空船的時間已經比地球稍慢一些。';
+      } else if (vRatio < 0.95) {
+        speedCallout.textContent = '高度接近光速，兩地的時間差距已經相當顯著。';
+      } else {
+        speedCallout.textContent = '速度非常接近光速，時間膨脹效果十分明顯。';
+      }
+
+      // 橫幅太空船震動與尾焰長度
+      const period = Math.max(0.28, 2.8 - vRatio * 2.4);
+      heroShipWrapper.style.setProperty('--ship-period', `${period.toFixed(2)}s`);
+      const flameTipX = 48 - vRatio * 44;
+      heroFlame.setAttribute('d', `M 48 33 Q ${flameTipX.toFixed(1)} 40 48 47 Z`);
+
+      // 預設按鈕高亮
+      presetBtns.forEach((btn) => {
+        const active = Math.abs(parseFloat(btn.dataset.v) - vPct) < 0.05;
+        btn.className = active
+          ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 border border-sky-400 text-sky-300 transition'
+          : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition';
+      });
+
+      // 公式代入區
+      fOut.textContent = formatNum(earthTime * factor);
+      fInT.textContent = earthTime % 1 === 0 ? earthTime : formatNum(earthTime);
+      fV2.textContent = v2.toFixed(4);
+      fVRatio.textContent = vRatio.toFixed(3);
+      fGamma.textContent = gamma.toFixed(3);
+      fRate.textContent = `${(factor * 100).toFixed(1)}%`;
+
+      renderResults();
+      updateMission();
+    }
+
+    velocitySlider.addEventListener('input', updateAll);
+    earthTimeInput.addEventListener('input', updateAll);
+    startAgeInput.addEventListener('input', updateAll);
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        velocitySlider.value = btn.dataset.v;
+        updateAll();
+      });
+    });
+
+    /* 時間流逝動畫控制 */
+    btnStartPause.addEventListener('click', () => {
+      if (state.progress >= 1) state.progress = 0;
+      state.isRunning = !state.isRunning;
+      if (state.isRunning) {
+        btnStartPause.textContent = '⏸ 暫停';
+        simBadge.textContent = '模擬進行中';
+        simBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      } else {
+        btnStartPause.textContent = '▶ 繼續模擬';
+        simBadge.textContent = '已暫停';
+        simBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      }
+      renderResults();
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.isRunning = false;
+      state.progress = 0;
+      btnStartPause.textContent = '▶ 開始模擬';
+      simBadge.textContent = '已重設';
+      simBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      renderResults();
+    });
+
+    /* =====================================================================
+     * 03 光鐘思想實驗即時 Canvas 動畫
+     * ===================================================================== */
+    const canvasShip = document.getElementById('canvasShipClock');
+    const canvasEarth = document.getElementById('canvasEarthClock');
+    const ctxShip = canvasShip.getContext('2d');
+    const ctxEarth = canvasEarth.getContext('2d');
+
+    function resizeCanvas(c) {
+      const rect = c.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      c.width = rect.width * dpr;
+      c.height = rect.height * dpr;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    }
+
+    let shipSize = { w: 300, h: 176 };
+    let earthSize = { w: 300, h: 176 };
+    function handleResize() {
+      shipSize = resizeCanvas(canvasShip);
+      earthSize = resizeCanvas(canvasEarth);
+    }
+    window.addEventListener('resize', handleResize);
+
+    let lastTs = null;
+    let clockPhase = 0; // 用於太空船光鐘垂直往返
+    let earthCycle = 0; // 用於地球光鐘斜向折線
+
+    function drawLightClocks(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      // 推動主時間流逝模擬（7秒完成整趟）
+      if (state.isRunning) {
+        state.progress += dt / 7;
+        if (state.progress >= 1) {
+          state.progress = 1;
+          state.isRunning = false;
+          btnStartPause.textContent = '▶ 重新模擬';
+          simBadge.textContent = '模擬完成';
+          simBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40';
+        }
+        renderResults();
+      }
+
+      // --- 繪製左欄：太空船內光鐘（垂直往返） ---
+      const sw = shipSize.w;
+      const sh = shipSize.h;
+      ctxShip.clearRect(0, 0, sw, sh);
+
+      const mirrorW = 46;
+      const topY = 34;
+      const botY = sh - 34;
+      const cx = sw / 2;
+
+      // 垂直虛線軌跡
+      ctxShip.save();
+      ctxShip.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctxShip.lineWidth = 2;
+      ctxShip.setLineDash([5, 5]);
+      ctxShip.beginPath();
+      ctxShip.moveTo(cx, topY + 3);
+      ctxShip.lineTo(cx, botY - 3);
+      ctxShip.stroke();
+      ctxShip.restore();
+
+      // 上下鏡子
+      ctxShip.strokeStyle = '#94a3b8';
+      ctxShip.lineWidth = 4;
+      ctxShip.lineCap = 'round';
+      ctxShip.beginPath();
+      ctxShip.moveTo(cx - mirrorW / 2, topY);
+      ctxShip.lineTo(cx + mirrorW / 2, topY);
+      ctxShip.moveTo(cx - mirrorW / 2, botY);
+      ctxShip.lineTo(cx + mirrorW / 2, botY);
+      ctxShip.stroke();
+
+      // 光脈衝位置
+      clockPhase = (clockPhase + dt * 1.1) % 2;
+      const triShip = clockPhase <= 1 ? clockPhase : 2 - clockPhase;
+      const pyShip = topY + 4 + triShip * (botY - topY - 8);
+
+      ctxShip.save();
+      ctxShip.fillStyle = '#e0f2fe';
+      ctxShip.shadowColor = '#38bdf8';
+      ctxShip.shadowBlur = 14;
+      ctxShip.beginPath();
+      ctxShip.arc(cx, pyShip, 5.5, 0, Math.PI * 2);
+      ctxShip.fill();
+      ctxShip.restore();
+
+      // --- 繪製右欄：地球觀察者光鐘（斜向折線） ---
+      const ew = earthSize.w;
+      const eh = earthSize.h;
+      ctxEarth.clearRect(0, 0, ew, eh);
+
+      // 地球觀察者看到的路徑因速度而拉寬
+      const horizontalSpan = Math.min(ew * 0.62, 24 + state.vRatio * (ew * 0.52));
+      const startX = (ew - horizontalSpan) / 2;
+      const endX = startX + horizontalSpan;
+      const midX = ew / 2;
+
+      // 計算週期（路徑越長，完成往返時間越長）
+      const earthRate = 1.1 * Math.max(0.28, state.factor);
+      earthCycle = (earthCycle + dt * earthRate) % 2;
+
+      // 橘色虛線斜向軌跡
+      ctxEarth.save();
+      ctxEarth.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+      ctxEarth.lineWidth = 2;
+      ctxEarth.setLineDash([5, 5]);
+      ctxEarth.beginPath();
+      ctxEarth.moveTo(startX, botY - 3);
+      ctxEarth.lineTo(midX, topY + 3);
+      ctxEarth.lineTo(endX, botY - 3);
+      ctxEarth.stroke();
+      ctxEarth.restore();
+
+      // 移動中的鏡子位置
+      const mirrorX = startX + (earthCycle / 2) * horizontalSpan;
+      ctxEarth.strokeStyle = '#94a3b8';
+      ctxEarth.lineWidth = 4;
+      ctxEarth.lineCap = 'round';
+      ctxEarth.beginPath();
+      ctxEarth.moveTo(mirrorX - mirrorW / 2, topY);
+      ctxEarth.lineTo(mirrorX + mirrorW / 2, topY);
+      ctxEarth.moveTo(mirrorX - mirrorW / 2, botY);
+      ctxEarth.lineTo(mirrorX + mirrorW / 2, botY);
+      ctxEarth.stroke();
+
+      // 光脈衝沿斜線移動
+      const triEarth = earthCycle <= 1 ? earthCycle : 2 - earthCycle;
+      const pyEarth = botY - 4 - triEarth * (botY - topY - 8);
+      ctxEarth.save();
+      ctxEarth.fillStyle = '#ffffff';
+      ctxEarth.shadowColor = '#fbbf24';
+      ctxEarth.shadowBlur = 14;
+      ctxEarth.beginPath();
+      ctxEarth.arc(mirrorX, pyEarth, 5.5, 0, Math.PI * 2);
+      ctxEarth.fill();
+      ctxEarth.restore();
+
+      requestAnimationFrame(drawLightClocks);
+    }
+
+    /* =====================================================================
+     * 04 太空旅行任務
+     * ===================================================================== */
+    const destinations = [
+      { id: 'moon', name: '月球', emoji: '🌕', dist: 0.0000000406 },
+      { id: 'mars', name: '火星', emoji: '🔴', dist: 0.0000238 },
+      { id: 'proxima', name: '比鄰星', emoji: '✨', dist: 4.24 },
+      { id: 'sirius', name: '天狼星', emoji: '💎', dist: 8.6 },
+      { id: 'galaxy', name: '銀河系中心', emoji: '🌌', dist: 26000 }
+    ];
+
+    const destButtons = document.getElementById('destButtons');
+    const tripBtns = document.querySelectorAll('.trip-btn');
+    const mEarthTime = document.getElementById('mEarthTime');
+    const mShipTime = document.getElementById('mShipTime');
+    const mArrivalAge = document.getElementById('mArrivalAge');
+    const mAgeGap = document.getElementById('mAgeGap');
+    const mRouteLabel = document.getElementById('mRouteLabel');
+    const mSpeedLabel = document.getElementById('mSpeedLabel');
+
+    let selectedDest = destinations[2];
+    let tripMode = 'oneway';
+
+    function formatSmartYears(y) {
+      if (y >= 1000) return `${Math.round(y).toLocaleString()} 年`;
+      if (y >= 1) return `${y.toFixed(2)} 年`;
+      const days = y * 365.25;
+      if (days >= 1) return `${days.toFixed(1)} 天`;
+      const hrs = days * 24;
+      if (hrs >= 1) return `${hrs.toFixed(1)} 小時`;
+      return `${(hrs * 60).toFixed(1)} 分鐘`;
+    }
+
+    function renderDestinations() {
+      destButtons.innerHTML = destinations.map((d) => {
+        const active = d.id === selectedDest.id;
+        return `
+          <button data-id="${d.id}" class="dest-btn p-3 rounded-xl border text-left transition ${
+            active
+              ? 'bg-sky-500/20 border-sky-400 text-white'
+              : 'bg-slate-950/60 border-slate-700/60 text-slate-300 hover:border-slate-500'
+          }">
+            <div class="text-lg mb-0.5">${d.emoji} ${d.name}</div>
+            <div class="text-[11px] text-slate-400">${d.dist >= 1 ? d.dist.toLocaleString() + ' 光年' : '太陽系內'}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.dest-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDest = destinations.find((x) => x.id === btn.dataset.id);
+          renderDestinations();
+          updateMission();
+        });
+      });
+    }
+
+    function updateMission() {
+      const v = Math.max(state.vRatio, 0.01);
+      const mult = tripMode === 'roundtrip' ? 2 : 1;
+      const earthY = (selectedDest.dist / v) * mult;
+      const shipY = earthY * state.factor;
+      const arrivalAge = state.startAge + shipY;
+      const gap = Math.max(0, earthY - shipY);
+
+      mEarthTime.textContent = formatSmartYears(earthY);
+      mShipTime.textContent = formatSmartYears(shipY);
+      mArrivalAge.textContent = arrivalAge > 1000 ? `${Math.round(arrivalAge).toLocaleString()} 歲` : `${arrivalAge.toFixed(2)} 歲`;
+      mAgeGap.textContent = formatSmartYears(gap);
+
+      const arrow = tripMode === 'roundtrip' ? '⇄' : '→';
+      const distLabel = selectedDest.dist >= 1 ? `${(selectedDest.dist * mult).toLocaleString()} 光年` : (tripMode === 'roundtrip' ? '往返' : '單程');
+      mRouteLabel.textContent = `🌍 地球 ${arrow} ${selectedDest.emoji} ${selectedDest.name}（${distLabel}）`;
+      mSpeedLabel.textContent = `目前速度 ${v.toFixed(2)}c`;
+    }
+
+    tripBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tripMode = btn.dataset.trip;
+        tripBtns.forEach((b) => {
+          const active = b.dataset.trip === tripMode;
+          b.className = active
+            ? 'trip-btn px-3 py-1 rounded-md text-xs font-bold bg-sky-500/20 text-sky-300 transition'
+            : 'trip-btn px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+        });
+        updateMission();
+      });
+    });
+
+    /* 初始化 */
+    window.addEventListener('load', () => {
+      handleResize();
+      renderDestinations();
+      updateAll();
+      requestAnimationFrame(drawLightClocks);
+    });
+  </script>
+</body>
+</html>
