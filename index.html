@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RELATIVITY LAB · 01｜如果搭乘接近光速的太空船，時間會變慢嗎？</title>
+  <style>
+    :root {
+      --bg: #050816;
+      --card: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --accent-warm: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --earth: #38bdf8;
+      --ship: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #172554 0%, #050816 55%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.25;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 680px;
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-num {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      position: relative;
+      height: 190px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(120deg, #0b1128 0%, #11183b 50%, #1e1b4b 100%);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8%;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 24%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 28% 70%, #cbd5e1, transparent),
+        radial-gradient(2px 2px at 45% 18%, #e2e8f0, transparent),
+        radial-gradient(1.5px 1.5px at 64% 62%, #fff, transparent),
+        radial-gradient(2px 2px at 80% 25%, #93c5fd, transparent),
+        radial-gradient(1.5px 1.5px at 92% 76%, #ddd6fe, transparent);
+      opacity: 0.7;
+    }
+
+    .ship-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      transition: transform 0.2s ease;
+    }
+
+    .flame {
+      width: 40px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0), #38bdf8, #f8fafc);
+      margin-right: -6px;
+      transform-origin: right center;
+      filter: blur(1px);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .planet-wrap {
+      position: relative;
+      z-index: 2;
+    }
+
+    .banner-caption {
+      position: absolute;
+      left: 20px;
+      bottom: 14px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      z-index: 3;
+    }
+
+    /* Two column grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .hero-banner {
+        height: 160px;
+        padding: 0 5%;
+      }
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .control-value {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-btn, .action-btn, .mode-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover, .action-btn:hover, .mode-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preset-btn.active, .mode-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #020617;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .action-btn.primary:hover {
+      opacity: 0.9;
+      color: #020617;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .status-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-top: 12px;
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    /* Results */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-box .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-box .unit {
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.earth { background: var(--earth); }
+    .bar-fill.ship { background: var(--ship); }
+
+    /* Light Clock */
+    .clock-panel {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .clock-panel h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+
+    canvas.clock-canvas {
+      width: 100%;
+      height: 170px;
+      display: block;
+      border-radius: 10px;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+    }
+
+    .formula-box {
+      margin-top: 16px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .formula-main {
+      font-size: clamp(15px, 2.2vw, 18px);
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .formula-main span.hl-earth { color: var(--earth); }
+    .formula-main span.hl-ship { color: var(--ship); }
+    .formula-main span.hl-v { color: var(--accent-warm); }
+
+    /* Missions */
+    .mission-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .mission-card {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mission-card .dest {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .mission-card .dist {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mission-card .time-row {
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">RELATIVITY LAB · 01</div>
+      <h1>如果搭乘接近光速的太空船，時間會變慢嗎？</h1>
+      <p>調整太空船速度，觀察地球與太空船上的時鐘如何產生差異。這就是狹義相對論中的「時間膨脹」。</p>
+    </header>
+
+    <div class="hero-banner">
+      <div class="stars"></div>
+      <div class="ship-wrap" id="shipWrap">
+        <div class="flame" id="shipFlame"></div>
+        <svg width="78" height="42" viewBox="0 0 78 42" fill="none">
+          <path d="M12 21C24 10 48 8 72 21C48 34 24 32 12 21Z" fill="#cbd5e1"/>
+          <path d="M18 15L8 7L16 21L8 35L18 27" fill="#64748b"/>
+          <circle cx="48" cy="21" r="6" fill="#38bdf8" stroke="#e2e8f0" stroke-width="2"/>
+          <path d="M22 21H36" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="planet-wrap">
+        <svg width="130" height="120" viewBox="0 0 130 120" fill="none">
+          <defs>
+            <radialGradient id="planetGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#c4b5fd"/>
+              <stop offset="55%" stop-color="#6d28d9"/>
+              <stop offset="100%" stop-color="#1e1b4b"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="65" cy="60" rx="58" ry="18" transform="rotate(-18 65 60)" stroke="#a78bfa" stroke-width="5" opacity="0.55"/>
+          <circle cx="65" cy="60" r="36" fill="url(#planetGrad)"/>
+          <path d="M15 76C32 82 88 64 114 44" stroke="#ddd6fe" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+        </svg>
+      </div>
+      <div class="banner-caption">MISSION: TIME DILATION / 探索時間的差異</div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 01 Controls -->
+      <section class="card">
+        <div class="section-title"><span class="section-num">01</span>設定太空旅行</div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>太空船速度</span>
+            <span class="control-value" id="speedDisplay">0.99 c</span>
+          </div>
+          <input type="range" id="speedSlider" min="0" max="0.999" step="0.001" value="0.99" />
+          <div class="hint" id="speedHint">c 代表光速。0.99 c 表示太空船速度是光速的 99.0%。</div>
+          <div class="presets">
+            <button class="preset-btn" data-v="0">0c</button>
+            <button class="preset-btn" data-v="0.5">0.5c</button>
+            <button class="preset-btn" data-v="0.8">0.8c</button>
+            <button class="preset-btn" data-v="0.9">0.9c</button>
+            <button class="preset-btn active" data-v="0.99">0.99c</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="earthTimeInput">地球經過的時間（年）</label>
+          </div>
+          <input type="number" id="earthTimeInput" min="0.1" step="0.5" value="10" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="startAgeInput">出發時太空人的年齡（歲）</label>
+          </div>
+          <input type="number" id="startAgeInput" min="0" step="1" value="18" />
+        </div>
+
+        <div class="status-box" id="statusText">速度非常接近光速，時間膨脹效果十分明顯。</div>
+
+        <div class="sim-controls">
+          <button class="action-btn primary" id="playPauseBtn">▶ 開始時間流逝動畫</button>
+          <button class="action-btn" id="resetSimBtn">↺ 重設</button>
+        </div>
+      </section>
+
+      <!-- 02 Results -->
+      <section class="card">
+        <div class="section-title"><span class="section-num">02</span>旅程結果</div>
+
+        <div class="stats-grid
